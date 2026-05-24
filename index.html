@@ -89,3 +89,67 @@ onSnapshot(q, (snapshot) => {
 
 </body>
 </html>
+<script>
+let posts = JSON.parse(localStorage.getItem("posts")) || [];
+let myPostIds = JSON.parse(localStorage.getItem("myPostIds")) || [];
+
+function savePosts() {
+  localStorage.setItem("posts", JSON.stringify(posts));
+}
+
+function saveMyPostIds() {
+  localStorage.setItem("myPostIds", JSON.stringify(myPostIds));
+}
+
+function addPost() {
+  const text = document.getElementById("postText").value;
+  if (!text.trim()) return;
+
+  const id = Date.now();
+
+  posts.unshift({
+    id: id,
+    text: text
+  });
+
+  myPostIds.push(id);
+
+  savePosts();
+  saveMyPostIds();
+
+  document.getElementById("postText").value = "";
+  renderPosts();
+}
+
+function deletePost(id) {
+  posts = posts.filter(post => post.id !== id);
+  myPostIds = myPostIds.filter(myId => myId !== id);
+
+  savePosts();
+  saveMyPostIds();
+  renderPosts();
+}
+
+function renderPosts() {
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+
+  posts.forEach(post => {
+    const div = document.createElement("div");
+
+    div.innerHTML = `
+      <p>${post.text}</p>
+      ${
+        myPostIds.includes(post.id)
+          ? `<button onclick="deletePost(${post.id})">削除</button>`
+          : ""
+      }
+      <hr>
+    `;
+
+    board.appendChild(div);
+  });
+}
+
+renderPosts();
+</script>
