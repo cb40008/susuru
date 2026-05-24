@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>匿名掲示板</title>
+<style>
+body{
+  background:#111;
+  color:white;
+  font-family:sans-serif;
+  max-width:700px;
+  margin:auto;
+  padding:20px;
+}
+input{
+  width:80%;
+  padding:10px;
+}
+button{
+  padding:10px;
+}
+.post{
+  background:#222;
+  margin-top:10px;
+  padding:10px;
+  border-radius:8px;
+}
+</style>
+</head>
+<body>
+
+<h1>匿名掲示板</h1>
+
+<input id="message" placeholder="書き込んでください">
+<button onclick="postMessage()">投稿</button>
+
+<div id="board"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+getFirestore,
+collection,
+addDoc,
+query,
+orderBy,
+onSnapshot,
+serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC86NtJXC8XNYyQk7Cnj0NbfGc8ZXiqlD8",
+  authDomain: "dbwuja.firebaseapp.com",
+  projectId: "dbwuja",
+  storageBucket: "dbwuja.firebasestorage.app",
+  messagingSenderId: "1054920975332",
+  appId: "1:1054920975332:web:9b82e088b6cc76669e5df1"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const board = document.getElementById("board");
+
+window.postMessage = async function() {
+  const input = document.getElementById("message");
+  if (!input.value.trim()) return;
+
+  await addDoc(collection(db, "posts"), {
+    text: input.value,
+    createdAt: serverTimestamp()
+  });
+
+  input.value = "";
+}
+
+const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+
+onSnapshot(q, (snapshot) => {
+  board.innerHTML = "";
+  snapshot.forEach((doc) => {
+    const data = doc.data();
+    const div = document.createElement("div");
+    div.className = "post";
+    div.textContent = "匿名: " + data.text;
+    board.appendChild(div);
+  });
+});
+</script>
+
+</body>
+</html>
